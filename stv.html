@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STV.com - عالم الأرقام الوهمية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #f0d080;
+    --gold-dark: #8a6a1f;
+    --dark: #060a12;
+    --dark2: #0d1220;
+    --dark3: #141d30;
+    --text: #e8e0cc;
+    --text-dim: #8a8070;
+    --accent: #1a6fd4;
+    --success: #2ecc71;
+    --danger: #e74c3c;
+    --border: rgba(201,168,76,0.25);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--dark);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== ANIMATED BACKGROUND ===== */
+  .bg-anim {
+    position: fixed; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none;
+    background: radial-gradient(ellipse at 20% 50%, rgba(201,168,76,0.04) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(26,111,212,0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(201,168,76,0.03) 0%, transparent 60%);
+  }
+  .bg-grid {
+    position: fixed; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none;
+    background-image: linear-gradient(rgba(201,168,76,0.03) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(201,168,76,0.03) 1px, transparent 1px);
+    background-size: 50px 50px;
+  }
+  .floating-nums {
+    position: fixed; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none; overflow:hidden;
+  }
+  .fnum {
+    position: absolute;
+    font-family: 'Orbitron', monospace;
+    color: rgba(201,168,76,0.06);
+    font-size: clamp(10px, 1.5vw, 18px);
+    animation: floatUp linear infinite;
+    white-space: nowrap;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(110vh); opacity:0; }
+    10% { opacity:1; }
+    90% { opacity:1; }
+    100% { transform: translateY(-10vh); opacity:0; }
+  }
+
+  /* ===== LAYOUT ===== */
+  .page { position:relative; z-index:1; }
+
+  /* ===== HEADER ===== */
+  header {
+    position: fixed; top:0; left:0; right:0; z-index:100;
+    background: rgba(6,10,18,0.95);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(20px);
+    padding: 0 2rem;
+    height: 65px;
+    display: flex; align-items:center; justify-content:space-between;
+  }
+  .logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.6rem;
+    font-weight: 900;
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    position: relative;
+  }
+  .logo::after {
+    content: '.com';
+    font-size: 0.6rem;
+    -webkit-text-fill-color: var(--text-dim);
+    letter-spacing: 1px;
+    vertical-align: super;
+  }
+  .nav-user {
+    display: flex; align-items:center; gap:1rem;
+  }
+  .nav-btn {
+    padding: 6px 18px;
+    border-radius: 4px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 600;
+  }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    border: none;
+    color: var(--dark);
+  }
+  .btn-gold:hover { opacity:0.85; }
+
+  /* ===== SECTIONS ===== */
+  .section { display: none; padding-top: 65px; min-height: 100vh; }
+  .section.active { display: block; }
+
+  /* ===== LANDING / WELCOME ===== */
+  #sec-landing {
+    display: flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align: center; padding: 100px 1rem 60px;
+  }
+  .welcome-badge {
+    display: inline-flex; align-items:center; gap:8px;
+    border: 1px solid var(--border);
+    padding: 6px 20px;
+    border-radius: 30px;
+    font-size: 0.8rem;
+    color: var(--gold);
+    letter-spacing: 2px;
+    margin-bottom: 2rem;
+    background: rgba(201,168,76,0.05);
+    animation: fadeInDown 0.8s ease both;
+  }
+  .welcome-badge::before { content:'⬡'; font-size:0.7rem; }
+  .welcome-msg {
+    font-size: clamp(1.8rem, 5vw, 3.2rem);
+    font-weight: 900;
+    line-height: 1.3;
+    margin-bottom: 1.5rem;
+    animation: fadeInUp 0.9s ease 0.2s both;
+  }
+  .welcome-msg span {
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .welcome-sub {
+    font-size: 1rem;
+    color: var(--text-dim);
+    max-width: 500px;
+    margin: 0 auto 3rem;
+    animation: fadeInUp 1s ease 0.3s both;
+    line-height: 1.7;
+  }
+  .welcome-actions {
+    display: flex; gap:1rem; justify-content:center; flex-wrap:wrap;
+    animation: fadeInUp 1s ease 0.4s both;
+  }
+  .btn-lg {
+    padding: 14px 36px;
+    border-radius: 6px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s;
+    letter-spacing: 1px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold), var(--gold-light));
+    border: none;
+    color: var(--dark);
+    box-shadow: 0 4px 20px rgba(201,168,76,0.3);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(201,168,76,0.4); }
+  .btn-secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* Stats row */
+  .stats-row {
+    display: flex; gap:2rem; justify-content:center; flex-wrap:wrap;
+    margin-top: 5rem;
+    animation: fadeInUp 1s ease 0.6s both;
+  }
+  .stat-box {
+    text-align:center;
+    padding: 1.5rem 2rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: rgba(201,168,76,0.03);
+    min-width: 140px;
+  }
+  .stat-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+  .stat-lbl { font-size:0.8rem; color: var(--text-dim); margin-top:4px; }
+
+  /* ===== AUTH FORMS ===== */
+  #sec-login, #sec-register {
+    display: flex; align-items:center; justify-content:center;
+    padding: 100px 1rem 60px;
+  }
+  .auth-card {
+    width: 100%; max-width: 440px;
+    background: var(--dark2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .auth-card::before {
+    content:'';
+    position:absolute; top:0; left:0; right:0; height:3px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .auth-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: var(--gold);
+  }
+  .auth-sub { font-size:0.85rem; color:var(--text-dim); margin-bottom:2rem; }
+  .form-group { margin-bottom: 1.2rem; }
+  .form-label { display:block; font-size:0.85rem; color:var(--text-dim); margin-bottom:6px; font-weight:600; }
+  .form-input {
+    width:100%; padding: 12px 14px;
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.95rem;
+    transition: border-color 0.2s;
+    direction: ltr;
+  }
+  .form-input:focus { outline:none; border-color: var(--gold); }
+  .form-input::placeholder { color: var(--text-dim); }
+  .form-hint { font-size:0.75rem; color:var(--text-dim); margin-top:4px; }
+  .submit-btn {
+    width:100%; padding: 13px;
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    border: none;
+    border-radius: 6px;
+    color: var(--dark);
+    font-family: 'Cairo', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 0.5rem;
+    transition: all 0.2s;
+    letter-spacing:1px;
+  }
+  .submit-btn:hover { opacity:0.88; transform:translateY(-1px); }
+  .submit-btn:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+  .auth-switch { text-align:center; margin-top:1.5rem; font-size:0.88rem; color:var(--text-dim); }
+  .auth-switch a { color:var(--gold); cursor:pointer; text-decoration:none; }
+  .auth-switch a:hover { text-decoration:underline; }
+  .alert {
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    margin-bottom: 1rem;
+    display:none;
+  }
+  .alert-success { background:rgba(46,204,113,0.1); border:1px solid rgba(46,204,113,0.3); color:#2ecc71; }
+  .alert-error { background:rgba(231,76,60,0.1); border:1px solid rgba(231,76,60,0.3); color:#e74c3c; }
+  .alert-info { background:rgba(26,111,212,0.1); border:1px solid rgba(26,111,212,0.3); color:#5ba3f5; }
+
+  /* OTP */
+  .otp-box {
+    display:none; margin-top:1rem;
+    padding: 1rem;
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    border-radius:6px;
+  }
+  .otp-input {
+    width:100%; padding:12px; text-align:center;
+    letter-spacing:6px; font-size:1.2rem;
+    font-family:'Orbitron', monospace;
+    background:var(--dark2); border:1px solid var(--border);
+    border-radius:6px; color:var(--gold);
+  }
+  .otp-input:focus { outline:none; border-color:var(--gold); }
+
+  /* ===== DASHBOARD ===== */
+  #sec-dashboard { display:none; padding-top:65px; }
+  #sec-dashboard.active { display:block; }
+
+  .dash-container { max-width:1200px; margin:0 auto; padding:2rem 1rem; }
+
+  /* Tabs */
+  .dash-tabs {
+    display:flex; gap:0.5rem; flex-wrap:wrap;
+    margin-bottom:2rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom:0;
+  }
+  .tab-btn {
+    padding: 10px 20px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-dim);
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: -1px;
+    white-space:nowrap;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  .tab-content { display:none; }
+  .tab-content.active { display:block; }
+
+  /* Section title */
+  .sec-title {
+    font-size:1.3rem; font-weight:700; color:var(--gold);
+    margin-bottom:1.5rem;
+    display:flex; align-items:center; gap:10px;
+  }
+  .sec-title::before { content:''; display:block; width:4px; height:24px; background:var(--gold); border-radius:2px; }
+
+  /* Country cards */
+  .countries-grid {
+    display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap:1.2rem;
+  }
+  .country-card {
+    background: var(--dark2);
+    border: 1px solid var(--border);
+    border-radius:10px;
+    padding:1.5rem;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor:pointer;
+    position:relative;
+    overflow:hidden;
+  }
+  .country-card:hover { border-color: var(--gold); transform:translateY(-2px); }
+  .country-card::before {
+    content:'';
+    position:absolute; top:0; left:0; right:0; height:2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity:0;
+    transition:opacity 0.2s;
+  }
+  .country-card:hover::before { opacity:1; }
+  .country-header {
+    display:flex; align-items:center; gap:12px; margin-bottom:1rem;
+  }
+  .country-flag { font-size:2rem; }
+  .country-name { font-size:1rem; font-weight:700; }
+  .country-name-en { font-size:0.75rem; color:var(--text-dim); }
+  .country-number {
+    font-family:'Orbitron', monospace;
+    font-size:1.1rem;
+    font-weight:700;
+    color:var(--gold);
+    background: var(--dark3);
+    padding:10px 14px;
+    border-radius:6px;
+    border: 1px solid var(--border);
+    margin-bottom:1rem;
+    letter-spacing:2px;
+    text-align:center;
+    min-height:44px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .no-number { color:var(--text-dim); font-size:0.8rem; font-family:'Cairo',sans-serif; letter-spacing:normal; }
+  .get-code-btn {
+    width:100%;
+    padding:10px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius:6px;
+    color:var(--text);
+    font-family:'Cairo',sans-serif;
+    font-size:0.88rem;
+    font-weight:600;
+    cursor:pointer;
+    transition:all 0.2s;
+  }
+  .get-code-btn:hover { border-color:var(--gold); color:var(--gold); }
+
+  /* Market / Store tabs */
+  .store-tabs { display:flex; gap:8px; margin-bottom:1.5rem; flex-wrap:wrap; }
+  .store-tab {
+    padding:8px 20px;
+    background:var(--dark3);
+    border:1px solid var(--border);
+    border-radius:6px;
+    color:var(--text-dim);
+    font-family:'Cairo',sans-serif;
+    font-size:0.88rem;
+    font-weight:600;
+    cursor:pointer;
+    transition:all 0.2s;
+  }
+  .store-tab:hover { border-color:var(--gold); color:var(--text); }
+  .store-tab.active { background:rgba(201,168,76,0.1); border-color:var(--gold); color:var(--gold); }
+
+  .items-grid {
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
+    gap:1rem;
+  }
+  .item-card {
+    background:var(--dark2);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:1.2rem;
+    transition:all 0.2s;
+  }
+  .item-card:hover { border-color:var(--gold); transform:translateY(-2px); }
+  .item-icon { font-size:2rem; margin-bottom:0.8rem; }
+  .item-name { font-weight:700; margin-bottom:0.4rem; font-size:0.95rem; }
+  .item-desc { font-size:0.8rem; color:var(--text-dim); margin-bottom:1rem; line-height:1.5; }
+  .item-price { color:var(--gold); font-weight:700; font-size:1rem; margin-bottom:0.8rem; }
+  .item-btn {
+    width:100%; padding:8px;
+    background:linear-gradient(135deg, var(--gold-dark), var(--gold));
+    border:none; border-radius:5px;
+    color:var(--dark); font-family:'Cairo',sans-serif;
+    font-size:0.85rem; font-weight:700;
+    cursor:pointer; transition:opacity 0.2s;
+  }
+  .item-btn:hover { opacity:0.85; }
+
+  /* Channels */
+  .channels-list { display:flex; flex-direction:column; gap:1rem; }
+  .channel-card {
+    background:var(--dark2); border:1px solid var(--border);
+    border-radius:10px; padding:1.5rem;
+    display:flex; gap:1.2rem; align-items:flex-start;
+    transition:all 0.2s;
+  }
+  .channel-card:hover { border-color:var(--gold); }
+  .channel-num {
+    width:40px; height:40px; border-radius:50%;
+    background:linear-gradient(135deg,var(--gold-dark),var(--gold));
+    display:flex; align-items:center; justify-content:center;
+    font-weight:900; color:var(--dark); font-size:1rem;
+    flex-shrink:0;
+  }
+  .channel-info { flex:1; }
+  .channel-link a {
+    color:var(--gold); text-decoration:none; font-size:0.9rem;
+    word-break:break-all;
+  }
+  .channel-link a:hover { text-decoration:underline; }
+  .channel-specs {
+    display:flex; gap:1rem; flex-wrap:wrap;
+    margin-top:0.8rem;
+  }
+  .channel-spec {
+    display:flex; align-items:center; gap:5px;
+    font-size:0.8rem; color:var(--text-dim);
+    background:var(--dark3); padding:4px 10px;
+    border-radius:20px; border:1px solid var(--border);
+  }
+
+  /* Empty state */
+  .empty-state {
+    text-align:center; padding:3rem 1rem;
+    color:var(--text-dim);
+  }
+  .empty-state .e-icon { font-size:3rem; margin-bottom:1rem; opacity:0.4; }
+  .empty-state p { font-size:0.9rem; }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    display:none; position:fixed; top:0; left:0; right:0; bottom:0;
+    background:rgba(0,0,0,0.8); z-index:999;
+    align-items:center; justify-content:center;
+  }
+  .modal-overlay.open { display:flex; }
+  .modal {
+    background:var(--dark2); border:1px solid var(--border);
+    border-radius:12px; padding:2rem;
+    max-width:420px; width:90%;
+    position:relative;
+    animation: modalIn 0.3s ease;
+  }
+  @keyframes modalIn { from { transform:scale(0.9); opacity:0; } to { transform:scale(1); opacity:1; } }
+  .modal-close {
+    position:absolute; top:1rem; left:1rem;
+    background:transparent; border:none;
+    color:var(--text-dim); font-size:1.3rem;
+    cursor:pointer;
+  }
+  .modal-close:hover { color:var(--text); }
+  .modal-title { font-size:1.1rem; font-weight:700; color:var(--gold); margin-bottom:1rem; }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeInDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeInUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+
+  /* ===== PULSE dot ===== */
+  .pulse-dot {
+    display:inline-block; width:8px; height:8px;
+    background:var(--success); border-radius:50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { box-shadow:0 0 0 0 rgba(46,204,113,0.5); }
+    50% { box-shadow:0 0 0 6px rgba(46,204,113,0); }
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media(max-width:600px) {
+    .dash-tabs { overflow-x:auto; flex-wrap:nowrap; }
+    .tab-btn { white-space:nowrap; }
+    header { padding:0 1rem; }
+    .welcome-msg { font-size:1.6rem; }
+    .auth-card { padding:1.5rem; }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width:6px; }
+  ::-webkit-scrollbar-track { background:var(--dark); }
+  ::-webkit-scrollbar-thumb { background:var(--gold-dark); border-radius:3px; }
+</style>
+</head>
+<body>
+
+<!-- Animated Background -->
+<div class="bg-anim"></div>
+<div class="bg-grid"></div>
+<div class="floating-nums" id="floatingNums"></div>
+
+<!-- Header -->
+<header>
+  <div class="logo">STV</div>
+  <div class="nav-user" id="navUser">
+    <button class="nav-btn btn-outline" onclick="showSection('sec-login')">تسجيل الدخول</button>
+    <button class="nav-btn btn-gold" onclick="showSection('sec-register')">إنشاء حساب</button>
+  </div>
+  <div class="nav-user" id="navDash" style="display:none;">
+    <span class="pulse-dot"></span>
+    <span id="navEmail" style="font-size:0.85rem;color:var(--text-dim);"></span>
+    <button class="nav-btn btn-outline" onclick="logout()">خروج</button>
+  </div>
+</header>
+
+<!-- ===== LANDING ===== -->
+<div id="sec-landing" class="section page active">
+  <div class="welcome-badge">STV.COM — منصة الأرقام الوهمية</div>
+  <h1 class="welcome-msg">
+    مرحباً بك في<br>
+    <span>عالم الأرقام الوهمية</span>
+  </h1>
+  <p class="welcome-sub">
+    منصة احترافية متكاملة للحصول على أرقام وهمية من دول متعددة حول العالم بكل سهولة وأمان.
+  </p>
+  <div class="welcome-actions">
+    <button class="btn-lg btn-primary" onclick="showSection('sec-register')">ابدأ الآن — مجاناً</button>
+    <button class="btn-lg btn-secondary" onclick="showSection('sec-login')">تسجيل الدخول</button>
+  </div>
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-num" id="statUsers">0</div>
+      <div class="stat-lbl">مستخدم نشط</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">8</div>
+      <div class="stat-lbl">دولة متاحة</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">24/7</div>
+      <div class="stat-lbl">خدمة مستمرة</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LOGIN ===== -->
+<div id="sec-login" class="section page" style="display:none; align-items:center; justify-content:center; padding:100px 1rem 60px;">
+  <div class="auth-card">
+    <div class="auth-title">🔐 تسجيل الدخول</div>
+    <div class="auth-sub">أدخل بياناتك للوصول إلى حسابك</div>
+    <div class="alert alert-error" id="loginError"></div>
+    <div class="alert alert-success" id="loginSuccess"></div>
+    <div class="form-group">
+      <label class="form-label">البريد الإلكتروني</label>
+      <input type="email" class="form-input" id="loginEmail" placeholder="example@email.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">كلمة المرور</label>
+      <input type="password" class="form-input" id="loginPass" placeholder="••••••••">
+    </div>
+    <button class="submit-btn" onclick="doLogin()">دخول</button>
+    <div class="auth-switch">
+      ليس لديك حساب؟ <a onclick="showSection('sec-register')">إنشاء حساب جديد</a>
+    </div>
+    <div class="auth-switch" style="margin-top:0.5rem;">
+      <a onclick="showSection('sec-landing')">← العودة للرئيسية</a>
+    </div>
+  </div>
+</div>
+
+<!-- ===== REGISTER ===== -->
+<div id="sec-register" class="section page" style="display:none; align-items:center; justify-content:center; padding:100px 1rem 60px;">
+  <div class="auth-card">
+    <div class="auth-title">✨ إنشاء حساب جديد</div>
+    <div class="auth-sub">انضم الآن وابدأ رحلتك مع الأرقام الوهمية</div>
+    <div class="alert alert-error" id="regError"></div>
+    <div class="alert alert-success" id="regSuccess"></div>
+    <div class="alert alert-info" id="regInfo"></div>
+    <div id="regForm">
+      <div class="form-group">
+        <label class="form-label">البريد الإلكتروني</label>
+        <input type="email" class="form-input" id="regEmail" placeholder="example@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">كلمة المرور</label>
+        <input type="password" class="form-input" id="regPass" placeholder="8 أحرف على الأقل">
+        <div class="form-hint">يجب أن تكون كلمة المرور 8 أحرف على الأقل</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">تأكيد كلمة المرور</label>
+        <input type="password" class="form-input" id="regPass2" placeholder="أعد إدخال كلمة المرور">
+      </div>
+      <button class="submit-btn" onclick="doRegister()">إنشاء الحساب وإرسال رمز التفعيل</button>
+    </div>
+    <!-- OTP Step -->
+    <div id="otpStep" style="display:none;">
+      <div class="form-group">
+        <label class="form-label">رمز التفعيل</label>
+        <p style="font-size:0.82rem;color:var(--text-dim);margin-bottom:8px;">تم إرسال رمز مكون من 6 أرقام إلى بريدك الإلكتروني</p>
+        <input type="text" class="otp-input" id="otpInput" placeholder="000000" maxlength="6">
+      </div>
+      <button class="submit-btn" onclick="verifyOTP()">تفعيل الحساب</button>
+      <div style="text-align:center;margin-top:1rem;">
+        <a onclick="resendOTP()" style="color:var(--gold);cursor:pointer;font-size:0.85rem;">إعادة إرسال الرمز</a>
+      </div>
+    </div>
+    <div class="auth-switch">
+      لديك حساب بالفعل؟ <a onclick="showSection('sec-login')">تسجيل الدخول</a>
+    </div>
+    <div class="auth-switch" style="margin-top:0.5rem;">
+      <a onclick="showSection('sec-landing')">← العودة للرئيسية</a>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DASHBOARD ===== -->
+<div id="sec-dashboard" class="section page" style="display:none; padding-top:65px;">
+  <div class="dash-container">
+    <div style="margin-bottom:1.5rem;">
+      <div style="font-size:0.85rem;color:var(--text-dim);">مرحباً بك،</div>
+      <div style="font-size:1.4rem;font-weight:700;" id="dashWelcome">مستخدم</div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="dash-tabs">
+      <button class="tab-btn active" onclick="switchTab('tab-numbers')">📱 الأرقام الوهمية<br><small style="font-size:0.65rem;">Virtual Numbers</small></button>
+      <button class="tab-btn" onclick="switchTab('tab-store')">🛒 متجر المتطلبات</button>
+      <button class="tab-btn" onclick="switchTab('tab-channels')">📢 بيع القنوات</button>
+    </div>
+
+    <!-- TAB: Numbers -->
+    <div id="tab-numbers" class="tab-content active">
+      <div class="sec-title">الأرقام الوهمية — Virtual Numbers</div>
+      <div class="countries-grid" id="countriesGrid"></div>
+    </div>
+
+    <!-- TAB: Store -->
+    <div id="tab-store" class="tab-content">
+      <div class="sec-title">متجر المتطلبات</div>
+      <div class="store-tabs">
+        <button class="store-tab active" onclick="switchStore('store-txt')">📄 بنود صيغه TXT</button>
+        <button class="store-tab" onclick="switchStore('store-b4n')">🔑 طرق B4N</button>
+      </div>
+      <div id="store-txt" class="store-section">
+        <div class="items-grid" id="txtItems"></div>
+      </div>
+      <div id="store-b4n" class="store-section" style="display:none;">
+        <div class="items-grid" id="b4nItems"></div>
+      </div>
+    </div>
+
+    <!-- TAB: Channels -->
+    <div id="tab-channels" class="tab-content">
+      <div class="sec-title">بيع القنوات</div>
+      <div class="channels-list" id="channelsList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CODE MODAL ===== -->
+<div class="modal-overlay" id="codeModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('codeModal')">✕</button>
+    <div class="modal-title" id="codeModalTitle">الكود الخاص بـ</div>
+    <div id="codeResult" style="text-align:center;padding:1.5rem;">
+      <div style="font-family:'Orbitron',monospace;font-size:2rem;color:var(--gold);letter-spacing:4px;" id="codeDisplay">------</div>
+      <div style="margin-top:0.8rem;font-size:0.85rem;color:var(--text-dim);" id="codeStatus">جاري التحقق...</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FILE MODAL ===== -->
+<div class="modal-overlay" id="fileModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('fileModal')">✕</button>
+    <div class="modal-title" id="fileModalTitle">تحميل الملف</div>
+    <div style="text-align:center;padding:1rem;">
+      <div style="font-size:3rem;margin-bottom:1rem;" id="fileModalIcon">📁</div>
+      <div id="fileModalDesc" style="font-size:0.9rem;color:var(--text-dim);margin-bottom:1.5rem;"></div>
+      <button class="submit-btn" onclick="downloadItem()">تحميل الآن</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========================================
+//  CONFIG
+// ========================================
+const BOT_TOKEN = '7758767187:AAGcH6neWc-IiaUqWjvhZbrRVQrUmcT0YpE';
+const ADMIN_ID  = '6377442587';
+const TG_API    = `https://api.telegram.org/bot${BOT_TOKEN}`;
+
+// ========================================
+//  STATE (localStorage)
+// ========================================
+function getState() {
+  return JSON.parse(localStorage.getItem('stv_state') || JSON.stringify({
+    users: [],
+    loggedIn: null,
+    userCount: 0,
+    countries: {
+      SD: { name:'السودان', nameEn:'Sudan',       flag:'🇸🇩', number:null, code:null, codeReady:false },
+      EG: { name:'مصر',     nameEn:'Egypt',        flag:'🇪🇬', number:null, code:null, codeReady:false },
+      US: { name:'أمريكا',  nameEn:'USA',          flag:'🇺🇸', number:null, code:null, codeReady:false },
+      SA: { name:'السعودية',nameEn:'Saudi Arabia', flag:'🇸🇦', number:null, code:null, codeReady:false },
+      VE: { name:'فنزويلا', nameEn:'Venezuela',    flag:'🇻🇪', number:null, code:null, codeReady:false },
+      SN: { name:'السنغال', nameEn:'Senegal',      flag:'🇸🇳', number:null, code:null, codeReady:false },
+      NG: { name:'نيجيريا', nameEn:'Nigeria',      flag:'🇳🇬', number:null, code:null, codeReady:false },
+      BR: { name:'البرازيل',nameEn:'Brazil',       flag:'🇧🇷', number:null, code:null, codeReady:false },
+    },
+    txtItems: [],
+    b4nItems: [],
+    channels: []
+  }));
+}
+function saveState(s) { localStorage.setItem('stv_state', JSON.stringify(s)); }
+
+// ========================================
+//  FLOATING NUMBERS ANIMATION
+// ========================================
+function initFloating() {
+  const c = document.getElementById('floatingNums');
+  for(let i=0;i<20;i++) {
+    const d = document.createElement('div');
+    d.className='fnum';
+    d.style.left = Math.random()*100+'%';
+    d.style.animationDuration = (15+Math.random()*20)+'s';
+    d.style.animationDelay = (-Math.random()*25)+'s';
+    d.textContent = '+' + Math.floor(Math.random()*9e9+1e9);
+    c.appendChild(d);
+  }
+}
+initFloating();
+
+// ========================================
+//  STATS COUNTER
+// ========================================
+function animateCounter() {
+  const s = getState();
+  const target = s.userCount || 0;
+  let cur=0; const el=document.getElementById('statUsers');
+  if(!el) return;
+  const step = Math.max(1, Math.floor(target/40));
+  const iv = setInterval(()=>{
+    cur = Math.min(cur+step, target);
+    el.textContent = cur;
+    if(cur>=target) clearInterval(iv);
+  }, 30);
+}
+animateCounter();
+
+// ========================================
+//  SECTION NAVIGATION
+// ========================================
+function showSection(id) {
+  document.querySelectorAll('.section.page').forEach(s=>{
+    s.style.display='none';
+    s.classList.remove('active');
+  });
+  const el = document.getElementById(id);
+  if(!el) return;
+  if(id==='sec-login'||id==='sec-register'){
+    el.style.display='flex';
+  } else if(id==='sec-dashboard'){
+    el.style.display='block';
+  } else {
+    el.style.display='flex';
+    el.style.flexDirection='column';
+  }
+  el.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ========================================
+//  OTP SIMULATION (sends via Telegram to admin)
+// ========================================
+let pendingOTP = null;
+let pendingEmail = null;
+
+async function sendOTPviaBot(email, otp) {
+  const msg = `🔐 *STV.com - رمز تفعيل جديد*\n\nالبريد: \`${email}\`\nالرمز: \`${otp}\`\n\nأرسل هذا الرمز للمستخدم لإتمام التسجيل.`;
+  try {
+    await fetch(`${TG_API}/sendMessage`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ chat_id: ADMIN_ID, text: msg, parse_mode:'Markdown' })
+    });
+  } catch(e) { console.log('Telegram notify:', e); }
+}
+
+async function notifyAdmin(msg) {
+  try {
+    await fetch(`${TG_API}/sendMessage`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ chat_id: ADMIN_ID, text: msg, parse_mode:'Markdown' })
+    });
+  } catch(e) {}
+}
+
+// ========================================
+//  REGISTER
+// ========================================
+async function doRegister() {
+  const email = document.getElementById('regEmail').value.trim();
+  const pass  = document.getElementById('regPass').value;
+  const pass2 = document.getElementById('regPass2').value;
+  hideAlerts('reg');
+
+  if(!email || !pass || !pass2) return showAlert('regError','يرجى ملء جميع الحقول');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showAlert('regError','البريد الإلكتروني غير صحيح');
+  if(pass.length < 8) return showAlert('regError','كلمة المرور يجب أن تكون 8 أحرف على الأقل');
+  if(pass !== pass2) return showAlert('regError','كلمتا المرور غير متطابقتين');
+
+  const s = getState();
+  if(s.users.find(u=>u.email===email)) return showAlert('regError','البريد الإلكتروني مسجل مسبقاً');
+
+  // generate OTP
+  pendingOTP = String(Math.floor(100000+Math.random()*900000));
+  pendingEmail = email;
+
+  // Send OTP to admin bot (admin forwards to user)
+  await sendOTPviaBot(email, pendingOTP);
+
+  showAlert('regInfo', `📧 تم إرسال رمز التفعيل إلى المسؤول لإيصاله إليك على ${email}`);
+  document.getElementById('regForm').style.display='none';
+  document.getElementById('otpStep').style.display='block';
+}
+
+function verifyOTP() {
+  const input = document.getElementById('otpInput').value.trim();
+  hideAlerts('reg');
+  if(!input) return showAlert('regError','أدخل رمز التفعيل');
+  if(input !== pendingOTP) return showAlert('regError','رمز التفعيل غير صحيح');
+
+  const s = getState();
+  const pass = document.getElementById('regPass').value;
+  s.users.push({ email: pendingEmail, pass: btoa(pass), joinedAt: Date.now() });
+  s.userCount = s.users.length;
+  s.loggedIn = pendingEmail;
+  saveState(s);
+
+  notifyAdmin(`✅ *مستخدم جديد سجّل في STV.com*\nالبريد: \`${pendingEmail}\`\nإجمالي المستخدمين: ${s.users.length}`);
+
+  pendingOTP = null; pendingEmail = null;
+  showAlert('regSuccess','🎉 تم إنشاء حسابك بنجاح! جاري التوجيه...');
+  setTimeout(()=>{ enterDashboard(s.loggedIn); }, 1500);
+}
+
+function resendOTP() {
+  if(!pendingEmail) return;
+  pendingOTP = String(Math.floor(100000+Math.random()*900000));
+  sendOTPviaBot(pendingEmail, pendingOTP);
+  showAlert('regInfo','تم إعادة إرسال الرمز');
+}
+
+// ========================================
+//  LOGIN
+// ========================================
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass  = document.getElementById('loginPass').value;
+  hideAlerts('login');
+  if(!email||!pass) return showAlert('loginError','يرجى ملء جميع الحقول');
+  const s = getState();
+  const user = s.users.find(u=>u.email===email && u.pass===btoa(pass));
+  if(!user) return showAlert('loginError','البريد الإلكتروني أو كلمة المرور غير صحيحة');
+  s.loggedIn = email;
+  saveState(s);
+  showAlert('loginSuccess','مرحباً بعودتك! جاري التوجيه...');
+  setTimeout(()=>enterDashboard(email), 1000);
+}
+
+function logout() {
+  const s = getState(); s.loggedIn = null; saveState(s);
+  document.getElementById('navUser').style.display='flex';
+  document.getElementById('navDash').style.display='none';
+  showSection('sec-landing');
+}
+
+// ========================================
+//  DASHBOARD
+// ========================================
+function enterDashboard(email) {
+  const s = getState();
+  document.getElementById('navUser').style.display='none';
+  document.getElementById('navDash').style.display='flex';
+  document.getElementById('navEmail').textContent = email;
+  document.getElementById('dashWelcome').textContent = email;
+  renderCountries(s);
+  renderStore(s);
+  renderChannels(s);
+  showSection('sec-dashboard');
+}
+
+// ========================================
+//  COUNTRIES
+// ========================================
+function renderCountries(s) {
+  const grid = document.getElementById('countriesGrid');
+  grid.innerHTML = '';
+  Object.entries(s.countries).forEach(([code, c])=>{
+    const card = document.createElement('div');
+    card.className = 'country-card';
+    card.innerHTML = `
+      <div class="country-header">
+        <div class="country-flag">${c.flag}</div>
+        <div>
+          <div class="country-name">${c.name}</div>
+          <div class="country-name-en">${c.nameEn}</div>
+        </div>
+      </div>
+      <div class="country-number" id="num-${code}">
+        ${c.number
+          ? `<span style="direction:ltr;">${c.number}</span>`
+          : `<span class="no-number">لا يوجد رقم متاح حالياً</span>`}
+      </div>
+      <button class="get-code-btn" onclick="getCode('${code}')">
+        📲 الحصول على الكود — Get Code
+      </button>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+let currentCountry = null;
+function getCode(code) {
+  const s = getState();
+  const c = s.countries[code];
+  currentCountry = code;
+  document.getElementById('codeModalTitle').textContent = `كود ${c.name} ${c.flag}`;
+  if(!c.number) {
+    document.getElementById('codeDisplay').textContent = '——';
+    document.getElementById('codeStatus').textContent = 'لا يوجد رقم مفعّل لهذه الدولة حالياً';
+    document.getElementById('codeStatus').style.color='var(--text-dim)';
+  } else if(!c.codeReady) {
+    document.getElementById('codeDisplay').textContent = '• • • •';
+    document.getElementById('codeStatus').innerHTML = '⏳ لم يصل الكود بعد<br><small>يرجى الانتظار حتى يتم إرسال الكود</small>';
+    document.getElementById('codeStatus').style.color='var(--gold)';
+  } else {
+    document.getElementById('codeDisplay').textContent = c.code || '------';
+    document.getElementById('codeStatus').innerHTML = '✅ وصل الكود بنجاح!';
+    document.getElementById('codeStatus').style.color='var(--success)';
+  }
+  document.getElementById('codeModal').classList.add('open');
+}
+
+// ========================================
+//  STORE
+// ========================================
+function renderStore(s) {
+  renderItems('txtItems', s.txtItems);
+  renderItems('b4nItems', s.b4nItems);
+}
+
+function renderItems(containerId, items) {
+  const c = document.getElementById(containerId);
+  c.innerHTML = '';
+  if(!items || !items.length) {
+    c.innerHTML = `<div class="empty-state"><div class="e-icon">📦</div><p>لا توجد منتجات متاحة حالياً<br>سيتم إضافة منتجات قريباً</p></div>`;
+    return;
+  }
+  items.forEach((item, i)=>{
+    const card = document.createElement('div');
+    card.className='item-card';
+    card.innerHTML=`
+      <div class="item-icon">${getItemIcon(item.type)}</div>
+      <div class="item-name">${item.name}</div>
+      <div class="item-desc">${item.desc||''}</div>
+      ${item.price ? `<div class="item-price">💰 ${item.price}</div>` : ''}
+      <button class="item-btn" onclick="openFile(${i},'${containerId}')">عرض / تحميل</button>
+    `;
+    c.appendChild(card);
+  });
+}
+
+function getItemIcon(type) {
+  if(!type) return '📄';
+  if(type.startsWith('video')) return '🎬';
+  if(type.startsWith('audio')) return '🎵';
+  if(type.startsWith('image')) return '🖼️';
+  return '📁';
+}
+
+let currentFileData = null;
+function openFile(idx, container) {
+  const s = getState();
+  const items = container==='txtItems' ? s.txtItems : s.b4nItems;
+  const item = items[idx];
+  if(!item) return;
+  currentFileData = item;
+  document.getElementById('fileModalTitle').textContent = item.name;
+  document.getElementById('fileModalIcon').textContent = getItemIcon(item.type);
+  document.getElementById('fileModalDesc').textContent = item.desc || 'اضغط تحميل للحصول على الملف';
+  document.getElementById('fileModal').classList.add('open');
+}
+
+function downloadItem() {
+  if(!currentFileData || !currentFileData.url) {
+    alert('الملف غير متاح حالياً');
+    return;
+  }
+  window.open(currentFileData.url, '_blank');
+}
+
+// ========================================
+//  CHANNELS
+// ========================================
+function renderChannels(s) {
+  const list = document.getElementById('channelsList');
+  list.innerHTML = '';
+  if(!s.channels || !s.channels.length) {
+    list.innerHTML = `<div class="empty-state"><div class="e-icon">📢</div><p>لا توجد قنوات معروضة حالياً</p></div>`;
+    return;
+  }
+  s.channels.forEach((ch, i)=>{
+    const card = document.createElement('div');
+    card.className = 'channel-card';
+    card.innerHTML = `
+      <div class="channel-num">${i+1}</div>
+      <div class="channel-info">
+        <div class="channel-link"><a href="${ch.link}" target="_blank">${ch.link}</a></div>
+        ${ch.desc ? `<div style="font-size:0.85rem;color:var(--text-dim);margin-top:6px;">${ch.desc}</div>` : ''}
+        <div class="channel-specs">
+          ${ch.price ? `<span class="channel-spec">💰 ${ch.price}</span>` : ''}
+          ${ch.followers ? `<span class="channel-spec">👥 ${ch.followers}</span>` : ''}
+          ${ch.engagement ? `<span class="channel-spec">📊 ${ch.engagement}</span>` : ''}
+        </div>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+// ========================================
+//  TABS
+// ========================================
+function switchTab(id) {
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>{
+    const tabs=['tab-numbers','tab-store','tab-channels'];
+    b.classList.toggle('active', tabs[i]===id);
+  });
+  document.querySelectorAll('.tab-content').forEach(t=>{
+    t.classList.toggle('active', t.id===id);
+  });
+}
+
+function switchStore(id) {
+  document.querySelectorAll('.store-tab').forEach(b=>{
+    b.classList.toggle('active', b.getAttribute('onclick').includes(id));
+  });
+  document.querySelectorAll('.store-section').forEach(s=>{
+    s.style.display = s.id===id ? 'block' : 'none';
+  });
+}
+
+// ========================================
+//  MODAL
+// ========================================
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click', e=>{ if(e.target===m) m.classList.remove('open'); });
+});
+
+// ========================================
+//  ALERT HELPERS
+// ========================================
+function showAlert(id, msg) {
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(()=>{ el.style.display='none'; }, 6000);
+}
+function hideAlerts(prefix) {
+  ['Error','Success','Info'].forEach(t=>{
+    const el = document.getElementById(prefix+t);
+    if(el) el.style.display='none';
+  });
+}
+
+// ========================================
+//  BOT POLLING (admin commands)
+// ========================================
+let lastUpdateId = 0;
+
+async function pollBot() {
+  try {
+    const r = await fetch(`${TG_API}/getUpdates?offset=${lastUpdateId+1}&timeout=5`);
+    const data = await r.json();
+    if(data.ok && data.result.length) {
+      for(const upd of data.result) {
+        lastUpdateId = upd.update_id;
+        handleBotUpdate(upd);
+      }
+    }
+  } catch(e) {}
+  setTimeout(pollBot, 4000);
+}
+
+async function handleBotUpdate(upd) {
+  if(!upd.message) return;
+  const msg = upd.message;
+  const chatId = String(msg.chat.id);
+  const text = (msg.text||'').trim();
+
+  // Only admin
+  if(chatId !== ADMIN_ID) {
+    await botSend(chatId, '⛔ غير مصرح لك باستخدام هذا البوت');
+    return;
+  }
+
+  const s = getState();
+
+  // /start
+  if(text==='/start' || text==='start') {
+    await botSend(ADMIN_ID, `👋 *مرحباً بك في بوت STV.com*
+
+🔧 *أوامر إدارة الأرقام:*
+\`/addnum SD +249XXXXXXXX\` — إضافة رقم السودان
+\`/addnum EG +20XXXXXXXX\`  — إضافة رقم مصر
+\`/addnum US +1XXXXXXXXXX\` — إضافة رقم أمريكا
+\`/addnum SA +966XXXXXXX\`  — إضافة رقم السعودية
+\`/addnum VE +58XXXXXXXX\`  — إضافة رقم فنزويلا
+\`/addnum SN +221XXXXXXX\`  — إضافة رقم السنغال
+\`/addnum NG +234XXXXXXX\`  — إضافة رقم نيجيريا
+\`/addnum BR +55XXXXXXXX\`  — إضافة رقم البرازيل
+
+🔐 *أوامر الكود:*
+\`/setcode SD 123456\`  — تعيين كود + تفعيله
+\`/clearcode SD\`       — مسح الكود
+
+📦 *أوامر المتجر:*
+\`/addtxt اسم|وصف|سعر|URL\`  — إضافة بند TXT
+\`/addb4n اسم|وصف|سعر|URL\`  — إضافة طريقة B4N
+\`/listitems\`                 — عرض كل المنتجات
+
+📢 *أوامر القنوات:*
+\`/addchannel رابط|وصف|سعر|متابعين|تفاعل\` — إضافة قناة
+\`/listchannels\`              — عرض القنوات
+\`/delchannel 1\`              — حذف قناة
+
+📊 *الإحصائيات:*
+\`/stats\` — عرض إحصائيات الموقع`);
+    return;
+  }
+
+  // /addnum CODE NUMBER
+  if(text.startsWith('/addnum ')) {
+    const parts = text.split(' ');
+    const code = parts[1]?.toUpperCase();
+    const num  = parts[2];
+    if(!code || !num || !s.countries[code]) {
+      await botSend(ADMIN_ID, '❌ صيغة خاطئة. مثال: /addnum SD +249123456789');
+      return;
+    }
+    s.countries[code].number = num;
+    s.countries[code].code = null;
+    s.countries[code].codeReady = false;
+    saveState(s);
+    await botSend(ADMIN_ID, `✅ تم إضافة رقم ${s.countries[code].name}: ${num}`);
+    refreshDashboard(s);
+    return;
+  }
+
+  // /setcode CODE VALUE
+  if(text.startsWith('/setcode ')) {
+    const parts = text.split(' ');
+    const code = parts[1]?.toUpperCase();
+    const val  = parts[2];
+    if(!code || !val || !s.countries[code]) {
+      await botSend(ADMIN_ID, '❌ صيغة خاطئة. مثال: /setcode SD 123456');
+      return;
+    }
+    s.countries[code].code = val;
+    s.countries[code].codeReady = true;
+    saveState(s);
+    await botSend(ADMIN_ID, `✅ تم تعيين كود ${s.countries[code].name}: ${val} — سيظهر للمستخدمين الآن`);
+    refreshDashboard(s);
+    return;
+  }
+
+  // /clearcode CODE
+  if(text.startsWith('/clearcode ')) {
+    const code = text.split(' ')[1]?.toUpperCase();
+    if(!code || !s.countries[code]) {
+      await botSend(ADMIN_ID, '❌ كود دولة غير صحيح');
+      return;
+    }
+    s.countries[code].code = null;
+    s.countries[code].codeReady = false;
+    saveState(s);
+    await botSend(ADMIN_ID, `✅ تم مسح كود ${s.countries[code].name}`);
+    refreshDashboard(s);
+    return;
+  }
+
+  // /addtxt name|desc|price|url
+  if(text.startsWith('/addtxt ')) {
+    const raw = text.replace('/addtxt ','');
+    const [name,desc,price,url] = raw.split('|');
+    if(!name) { await botSend(ADMIN_ID,'❌ صيغة: /addtxt اسم|وصف|سعر|URL'); return; }
+    s.txtItems.push({ name, desc:desc||'', price:price||'', url:url||'', type:'text/plain', addedAt:Date.now() });
+    saveState(s);
+    await botSend(ADMIN_ID, `✅ تم إضافة بند TXT: ${name}`);
+    refreshDashboard(s);
+    return;
+  }
+
+  // /addb4n name|desc|price|url
+  if(text.startsWith('/addb4n ')) {
+    const raw = text.replace('/addb4n ','');
+    const [name,desc,price,url] = raw.split('|');
+    if(!name) { await botSend(ADMIN_ID,'❌ صيغة: /addb4n اسم|وصف|سعر|URL'); return; }
+    s.b4nItems.push({ name, desc:desc||'', price:price||'', url:url||'', type:'application/octet-stream', addedAt:Date.now() });
+    saveState(s);
+    await botSend(ADMIN_ID, `✅ تم إضافة طريقة B4N: ${name}`);
+    refreshDashboard(s);
+    return;
+  }
+
+  // /listitems
+  if(text==='/listitems') {
+    let msg2 = `📦 *المنتجات:*\n\n*TXT (${s.txtItems.length}):*\n`;
+    s.txtItems.forEach((it,i)=> msg2+=`${i+1}. ${it.name} — ${it.price||'مجاني'}\n`);
+    msg2+=`\n*B4N (${s.b4nItems.length}):*\n`;
+    s.b4nItems.forEach((it,i)=> msg2+=`${i+1}. ${it.name} — ${it.price||'مجاني'}\n`);
+    await botSend(ADMIN_ID, msg2);
+    return;
+  }
+
+  // /addchannel link|desc|price|followers|engagement
+  if(text.startsWith('/addchannel ')) {
+    const raw = text.replace('/addchannel ','');
+    const [link,desc,price,followers,engagement] = raw.split('|');
+    if(!link) { await botSend(ADMIN_ID,'❌ صيغة: /addchannel رابط|وصف|سعر|متابعين|تفاعل'); return; }
+    if(s.channels.length >= 5) { await botSend(ADMIN_ID,'⚠️ الحد الأقصى 5 قنوات. احذف قناة أولاً.'); return; }
+    s.channels.push({ link, desc:desc||'', price:price||'', followers:followers||'', engagement:engagement||'', addedAt:Date.now() });
+    saveState(s);
+    await botSend(ADMIN_ID, `✅ تم إضافة القناة: ${link}`);
+    refreshDashboard(s);
+    return;
+  }
+
+  // /listchannels
+  if(text==='/listchannels') {
+    let msg2 = `📢 *القنوات (${s.channels.length}/5):*\n\n`;
+    s.channels.forEach((ch,i)=> msg2+=`${i+1}. ${ch.link}\n💰${ch.price} 👥${ch.followers} 📊${ch.engagement}\n\n`);
+    await botSend(ADMIN_ID, msg2||'لا توجد قنوات');
+    return;
+  }
+
+  // /delchannel N
+  if(text.startsWith('/delchannel ')) {
+    const idx = parseInt(text.split(' ')[1])-1;
+    if(isNaN(idx)||idx<0||idx>=s.channels.length) { await botSend(ADMIN_ID,'❌ رقم غير صحيح'); return; }
+    const removed = s.channels.splice(idx,1)[0];
+    saveState(s);
+    await botSend(ADMIN_ID, `✅ تم حذف القناة: ${removed.link}`);
+    refreshDashboard(s);
+    return;
+  }
+
+  // /stats
+  if(text==='/stats') {
+    const msg2 = `📊 *إحصائيات STV.com*\n\n👥 المستخدمون: ${s.users.length}\n📱 دول مفعّلة: ${Object.values(s.countries).filter(c=>c.number).length}/8\n📦 منتجات TXT: ${s.txtItems.length}\n🔑 طرق B4N: ${s.b4nItems.length}\n📢 قنوات: ${s.channels.length}/5\n⏰ ${new Date().toLocaleString('ar')}`;
+    await botSend(ADMIN_ID, msg2);
+    return;
+  }
+
+  await botSend(ADMIN_ID, '❓ أمر غير معروف. اكتب /start لعرض الأوامر');
+}
+
+async function botSend(chatId, text) {
+  try {
+    await fetch(`${TG_API}/sendMessage`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ chat_id: chatId, text, parse_mode:'Markdown' })
+    });
+  } catch(e) {}
+}
+
+function refreshDashboard(s) {
+  const loggedIn = s.loggedIn;
+  if(!loggedIn) return;
+  if(document.getElementById('sec-dashboard').classList.contains('active') ||
+     document.getElementById('sec-dashboard').style.display==='block') {
+    renderCountries(s);
+    renderStore(s);
+    renderChannels(s);
+  }
+}
+
+// ========================================
+//  AUTO LOGIN CHECK
+// ========================================
+window.addEventListener('DOMContentLoaded', ()=>{
+  const s = getState();
+  if(s.loggedIn) {
+    const user = s.users.find(u=>u.email===s.loggedIn);
+    if(user) { enterDashboard(s.loggedIn); return; }
+  }
+  showSection('sec-landing');
+  pollBot();
+});
+
+pollBot();
+</script>
+</body>
+</html>
